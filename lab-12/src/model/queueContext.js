@@ -1,4 +1,6 @@
+import { useAtomValue, useSetAtom } from 'jotai'
 import { createContext, use } from 'react'
+import { dispatchAtom, queueAtom } from './queueAtoms.js'
 /**
  * Контексти черги замовлень і хуки, які їх читають.
  *
@@ -17,23 +19,22 @@ import { createContext, use } from 'react'
  * tests/queueContext.test.jsx і tests/QueueProvider.test.jsx.
  */
 
-/** { queue, canUndo, canRedo } з найближчого QueueProvider. */
-export const QueueContext = createContext(null)
-export const QueueDispatchContext = createContext(null)
+export const QueueStoreContext = createContext(null)
 
-export function useQueue() {
-  const value = use(QueueContext)
-  if (value === null) {
-    throw new Error('useQueue must be used within a QueueProvider')
+function useQueueStore(hookName) {
+  const store = use(QueueStoreContext)
+  if (store === null) {
+    throw new Error(`${hookName} must be used within a QueueProvider`)
   }
-  return value
+  return store
 }
 
-/** dispatch ред'юсера черги з найближчого QueueProvider. */
+export function useQueue() {
+  const store = useQueueStore('useQueue')
+  return useAtomValue(queueAtom, { store })
+}
+
 export function useQueueDispatch() {
-  const dispatch = use(QueueDispatchContext)
-  if (dispatch === null) {
-    throw new Error('useQueueDispatch must be used within a QueueProvider')
-  }
-  return dispatch
+  const store = useQueueStore('useQueueDispatch')
+  return useSetAtom(dispatchAtom, { store })
 }

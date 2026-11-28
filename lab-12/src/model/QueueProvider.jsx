@@ -1,9 +1,10 @@
-import { useReducer } from 'react'
+import { createStore } from 'jotai'
+import { useState } from 'react'
 import { loadOrders } from '../data/orders.js'
-import { QueueContext, QueueDispatchContext } from './queueContext.js'
-import { createInitialState, queueReducer } from './queueReducer.js'
-import { createHistory, withUndo } from './withUndo.js'
-
+import { historyAtom } from './queueAtoms.js'
+import { QueueStoreContext } from './queueContext.js'
+import { createInitialState } from './queueReducer.js'
+import { createHistory } from './withUndo.js'
 /**
  * §4.5. Провайдер черги: компонент, який зберігає стан черги в useReducer
  * з withUndo(queueReducer), як зараз App, і передає його через
@@ -12,20 +13,13 @@ import { createHistory, withUndo } from './withUndo.js'
  * Поки що кидає помилку. Вимоги — у тестах tests/QueueProvider.test.jsx.
  */
 
-const undoableQueue = withUndo(queueReducer)
-export default function QueueProvider({ children }) {
-  const [history, dispatch] = useReducer(undoableQueue, null, () =>
-    createHistory(createInitialState(loadOrders())),
-  )
-  const value = {
-    queue: history.present,
-    canUndo: history.past.length > 0,
-    canRedo: history.future.length > 0,
-  }
+function createQueueStore() {
+  const store = createStore()
+  store.set(historyAtom, createHistory(createInitialState(loadOrders())))
+  return store
+}
 
-  return (
-    <QueueContext value={value}>
-      <QueueDispatchContext value={dispatch}>{children}</QueueDispatchContext>
-    </QueueContext>
-  )
+export default function QueueProvider({ children }) {
+  const [store] = useState(createQueueStore)
+  return <QueueStoreContext value={store}>{children}</QueueStoreContext>
 }
