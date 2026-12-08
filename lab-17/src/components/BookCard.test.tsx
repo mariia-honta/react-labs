@@ -2,8 +2,9 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { BookCard } from './BookCard'
+import type { Book } from '../types'
 
-const book = {
+const book: Book = {
   id: 'shadows',
   title: 'Тіні забутих предків',
   author: 'Михайло Коцюбинський',
