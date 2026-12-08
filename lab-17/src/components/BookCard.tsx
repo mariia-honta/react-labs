@@ -27,7 +27,7 @@ export function BookCard({
         type="button"
         className="favorite-button"
         aria-pressed={isFavorite}
-        onClick={() => onToggleFavorite(book.title)}
+        onClick={() => onToggleFavorite(book.id)}
       >
         <span aria-hidden="true">{isFavorite ? '★' : '☆'}</span> В обране
       </button>
